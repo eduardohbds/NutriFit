@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { ConcluirSerieDaSessao } from '../../aplicacao/casos-de-uso/concluir-serie-da-sessao';
+import type { FinalizarSessao } from '../../aplicacao/casos-de-uso/finalizar-sessao';
 import type {
   ExercicioDaSessaoParaTela,
   LerSessaoEmAndamento,
@@ -10,7 +11,9 @@ import type {
 } from '../../aplicacao/casos-de-uso/ler-sessao-em-andamento';
 import type { PrepararSerie, SerieSugerida } from '../../aplicacao/casos-de-uso/preparar-serie';
 import type { SerieExecutada } from '../../dominio/sessao';
+import { FinalizarTreino, type Finalizada } from '../componentes/finalizar-treino';
 import { FormularioDaSerie } from '../componentes/formulario-da-serie';
+import { ResumoDaSessaoFinalizada } from '../componentes/resumo-da-sessao';
 import { formatarDataEHora } from '../formatacao';
 import { textos } from '../textos';
 
@@ -19,6 +22,8 @@ export interface PropsDaTelaDaSessao {
   // Sem os dois a tela fica só de leitura.
   prepararSerie?: PrepararSerie;
   concluirSerie?: ConcluirSerieDaSessao;
+  // Sem ele a tela não mostra o botão Finalizar.
+  finalizarSessao?: FinalizarSessao;
 }
 
 interface Lida {
@@ -49,8 +54,10 @@ export function TelaDaSessao({
   lerSessaoEmAndamento,
   prepararSerie,
   concluirSerie,
+  finalizarSessao,
 }: PropsDaTelaDaSessao) {
   const [lida, setLida] = useState<Lida | null>(null);
+  const [finalizada, setFinalizada] = useState<Finalizada | null>(null);
   const [erro, setErro] = useState<unknown>(null);
   const recarregar = useCallback(() => {
     carregar(lerSessaoEmAndamento, prepararSerie)
@@ -61,9 +68,18 @@ export function TelaDaSessao({
 
   // A falha ao ler chega ao limite de erro, que registra e avisa (nunca engolir).
   if (erro) throw erro;
+  if (finalizada) return <ResumoDaSessaoFinalizada {...finalizada} />;
   if (!lida) return null;
   if (!lida.sessao) return <SemSessao />;
-  return <SessaoAberta lida={lida} concluirSerie={concluirSerie} aoGravar={recarregar} />;
+  return (
+    <SessaoAberta
+      lida={lida}
+      concluirSerie={concluirSerie}
+      aoGravar={recarregar}
+      finalizarSessao={finalizarSessao}
+      aoFinalizar={setFinalizada}
+    />
+  );
 }
 
 function SemSessao() {
@@ -79,9 +95,17 @@ interface PropsDaSessaoAberta {
   lida: Lida;
   concluirSerie?: ConcluirSerieDaSessao;
   aoGravar: () => void;
+  finalizarSessao?: FinalizarSessao;
+  aoFinalizar: (finalizada: Finalizada) => void;
 }
 
-function SessaoAberta({ lida, concluirSerie, aoGravar }: PropsDaSessaoAberta) {
+function SessaoAberta({
+  lida,
+  concluirSerie,
+  aoGravar,
+  finalizarSessao,
+  aoFinalizar,
+}: PropsDaSessaoAberta) {
   const sessao = lida.sessao!;
   const treinoLivre = sessao.fichaNome === null && sessao.rotinaNome === null;
   return (
@@ -100,6 +124,13 @@ function SessaoAberta({ lida, concluirSerie, aoGravar }: PropsDaSessaoAberta) {
           aoGravar={aoGravar}
         />
       ))}
+      {finalizarSessao && (
+        <FinalizarTreino
+          sessao={sessao}
+          finalizarSessao={finalizarSessao}
+          aoFinalizar={aoFinalizar}
+        />
+      )}
     </ScrollView>
   );
 }

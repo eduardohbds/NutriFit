@@ -186,6 +186,19 @@ export const textos = {
       'Sem espaço no aparelho: a série não foi gravada. Libere espaço e toque em concluir de novo.',
     erroDoCampo: (campo: string, recebido: string, esperado: string) =>
       `${campo}: Valor recebido: ${recebido}. Formato esperado: ${esperado}.`,
+    finalizar: 'Finalizar treino',
+    treinoFinalizado: 'Treino finalizado',
+    treinoParcial: 'Ficou parcial: algum exercício previsto ficou sem série.',
+    dataDoResumo: (quando: string) => `Data: ${quando}`,
+    duracaoDoResumo: (duracao: string) => `Duração: ${duracao}`,
+    seriesDoExercicio: (nome: string, quantas: number) =>
+      `${nome}: ${quantas} ${quantas === 1 ? 'série' : 'séries'}`,
+    rirPendente: 'Preencha o RIR destas séries antes de finalizar:',
+    serieSemRir: (nome: string, numero: number) => `${nome}, série ${numero}`,
+    confirmarDescarte:
+      'Nenhuma série registrada. Descartar este treino? Ele sai do histórico, mas nada é apagado.',
+    descartar: 'Descartar treino',
+    cancelarDescarte: 'Cancelar',
   },
   validacao: {
     recusado: (recebido: string, esperado: string) =>
