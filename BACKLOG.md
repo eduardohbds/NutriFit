@@ -625,7 +625,7 @@ A história original não cabia num commit e depende de regras que ainda não ex
 - Notas de domínio: decisão do usuário: descartar é marcar a sessão como descartada, sem apagar (a EA06 diz "remove", mas a FI-4 vale). Porta nova no repositório de sessões, `encerrarSessao(id, situacao, fim)`, só a partir de em andamento, com falso e contrato nos dois; `seriesDosExercicios` passa a ignorar sessão descartada (pendência da US-013b). "Previsto" é o exercício com item de origem na ficha; exercício incluído só na sessão sem série não torna a sessão parcial.
 
 ### US-015b: Botão Finalizar e tela do resumo
-- Status: a fazer
+- Status: aceita
 - Contexto: liga a tela da sessão ao `FinalizarSessao` da US-015a.
 - Critérios de aceite (cada um vira um teste):
   - Dada a sessão aberta, quando o usuário toca em Finalizar, então a sessão é encerrada e a tela mostra o resumo (data, duração, séries por exercício) e que ficou parcial, se for o caso.
@@ -1043,3 +1043,12 @@ Objetivo: dados de saúde e treino ficam protegidos se o celular for perdido ou 
 - Fora do escopo: mudar o que os testes de interface verificam.
 - Falha inaceitável envolvida: nenhuma.
 - Notas de domínio: cogitar `testTimeout` maior só para a pasta de interface ou limitar os workers; decidir no Red.
+
+### US-045: `npm audit` reprova o CI por alerta crítico no `cross-spawn`
+- Status: a fazer
+- Contexto: achado da US-015b (2026-12-05). A etapa `auditoria` do `npm run ci` passou a falhar na `main` desde o merge do PR #51 e na branch `us-015b`, sem mudança de dependência: um alerta novo marca `cross-spawn` 7.0.0 a 7.1.0 como crítico (o lock tem a 7.0.6). Ele só entra pelas ferramentas de desenvolvimento e teste (`jest`/`execa`, `glob`/`foreground-child`, `@expo/spawn-async`), não pelo APK. O próprio `npm audit` indica correção por `npm audit fix`, sem `--force`.
+- Critérios de aceite (cada um vira um teste):
+  - Dado o lock atualizado, quando o `npm run ci` roda, então a etapa `auditoria` passa sem alerta alto ou crítico, e as demais etapas seguem verdes.
+- Fora do escopo: as moderadas do `esbuild` (via `drizzle-kit`) e do `glob`, que pedem `--force` e mudança de versão maior.
+- Falha inaceitável envolvida: nenhuma.
+- Notas de domínio: atualizar só o `cross-spawn` no lock (dependência transitiva) não muda o `package.json`; conferir no `apk` do GitHub Actions que o build continua.

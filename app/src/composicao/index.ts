@@ -20,6 +20,7 @@ import { CompararVersoes } from '../aplicacao/casos-de-uso/comparar-versoes';
 import { DuplicarFicha } from '../aplicacao/casos-de-uso/duplicar-ficha';
 import { EscolherTreinoDoDia } from '../aplicacao/casos-de-uso/escolher-treino-do-dia';
 import { ConcluirSerieDaSessao } from '../aplicacao/casos-de-uso/concluir-serie-da-sessao';
+import { FinalizarSessao } from '../aplicacao/casos-de-uso/finalizar-sessao';
 import { HistoricoDoExercicio } from '../aplicacao/casos-de-uso/historico-do-exercicio';
 import { PrepararSerie } from '../aplicacao/casos-de-uso/preparar-serie';
 import { RegistrarSerie } from '../aplicacao/casos-de-uso/registrar-serie';
@@ -137,11 +138,13 @@ export function casosDoInicio(): {
 }
 
 // A tela da sessão em andamento: lê a sessão, a versão da época da ficha e o catálogo (US-013d1),
-// prepara a série pelo histórico e a grava no aparelho ao concluir (US-013d2, FI-1).
+// prepara a série pelo histórico e a grava no aparelho ao concluir (US-013d2, FI-1) e encerra a
+// sessão pelo botão Finalizar (US-015b).
 export function casosDaSessao(): {
   lerSessaoEmAndamento: LerSessaoEmAndamento;
   prepararSerie: PrepararSerie;
   concluirSerie: ConcluirSerieDaSessao;
+  finalizarSessao: FinalizarSessao;
 } {
   return {
     lerSessaoEmAndamento: new LerSessaoEmAndamento(sessoes(), fichas(), catalogo()),
@@ -151,5 +154,6 @@ export function casosDaSessao(): {
       new RelogioDoSistema(),
       new GeradorUuidV7(),
     ),
+    finalizarSessao: new FinalizarSessao(sessoes(), catalogo(), new RelogioDoSistema()),
   };
 }
