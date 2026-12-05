@@ -1044,11 +1044,11 @@ Objetivo: dados de saúde e treino ficam protegidos se o celular for perdido ou 
 - Falha inaceitável envolvida: nenhuma.
 - Notas de domínio: cogitar `testTimeout` maior só para a pasta de interface ou limitar os workers; decidir no Red.
 
-### US-045: `npm audit` reprova o CI por alerta crítico no `cross-spawn`
-- Status: a fazer
-- Contexto: achado da US-015b (2026-12-05). A etapa `auditoria` do `npm run ci` passou a falhar na `main` desde o merge do PR #51 e na branch `us-015b`, sem mudança de dependência: um alerta novo marca `cross-spawn` 7.0.0 a 7.1.0 como crítico (o lock tem a 7.0.6). Ele só entra pelas ferramentas de desenvolvimento e teste (`jest`/`execa`, `glob`/`foreground-child`, `@expo/spawn-async`), não pelo APK. O próprio `npm audit` indica correção por `npm audit fix`, sem `--force`.
+### US-045: `npm audit` reprova o CI por alertas no `cross-spawn` e no `ws`
+- Status: aceita
+- Contexto: achado da US-015b (2026-12-05). A etapa `auditoria` do `npm run ci` passou a falhar na `main` desde o merge do PR #51 e na branch `us-015b`, sem mudança de dependência: um alerta novo marca `cross-spawn` 7.0.0 a 7.1.0 como crítico (o lock tem a 7.0.6). Ele só entra pelas ferramentas de desenvolvimento e teste (`jest`/`execa`, `glob`/`foreground-child`, `@expo/spawn-async`), não pelo APK. No Red apareceu também o `ws` 7.5.13 e 8.22.2 como alto (DoS por pong), pelo Metro, pelo `@expo/cli` e pelo `react-native`. Os dois são marcados como produção no lock (chegam por `expo` e `react-native`), mas só rodam no computador, nas ferramentas de desenvolvimento; não entram no APK.
 - Critérios de aceite (cada um vira um teste):
   - Dado o lock atualizado, quando o `npm run ci` roda, então a etapa `auditoria` passa sem alerta alto ou crítico, e as demais etapas seguem verdes.
 - Fora do escopo: as moderadas do `esbuild` (via `drizzle-kit`) e do `glob`, que pedem `--force` e mudança de versão maior.
 - Falha inaceitável envolvida: nenhuma.
-- Notas de domínio: atualizar só o `cross-spawn` no lock (dependência transitiva) não muda o `package.json`; conferir no `apk` do GitHub Actions que o build continua.
+- Notas de domínio: decisão do usuário: `npm update cross-spawn ws --package-lock-only`, só o lock muda e só esses dois pacotes (cross-spawn 7.1.2; ws 7.5.14 e 8.23.1); `package.json` intacto; conferir no `apk` do GitHub Actions que o build continua.
