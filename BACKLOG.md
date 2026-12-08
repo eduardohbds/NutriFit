@@ -713,7 +713,7 @@ Objetivo: o usuário vê, a qualquer momento e sem cálculo manual, quantas sér
 - Saída esperada: tempos e eventual ajuste registrados nas notas de domínio do AGENTS.md.
 
 ### US-019: Classificar cada série
-- Status: a fazer
+- Status: aceita
 - Contexto: a classificação define o que entra em contagens, recordes e 1RM, e precisa ser idêntica aos casos de referência (seção 13.2).
 - Critérios de aceite (cada um vira um teste):
   - Dado limiar 3 e quatro séries de trabalho com RIR 0, 1, 3 e 4, quando classificadas, então resultam 3 válidas e 1 não válida (CC01).
@@ -722,20 +722,40 @@ Objetivo: o usuário vê, a qualquer momento e sem cálculo manual, quantas sér
   - Dada uma série de aquecimento, por tempo ou cardio, quando classificada, então não entra na contagem (RB11).
 - Fora do escopo: exibição na tela da semana (US-020).
 - Falha inaceitável envolvida: FI-2 (número errado).
-- Notas de domínio: uma série conta uma vez qualquer que seja a técnica (drop-set, rest-pause). Esta regra roda sem interface (N1, RNF33).
+- Notas de domínio: uma série conta uma vez qualquer que seja a técnica (drop-set, rest-pause). Esta regra roda sem interface (N1, RNF33). Decisão do usuário (2026-12-05): o aquecimento tem classe própria, "aquecimento", como na seção 13.2; a DT03 o marca como "sem classificação", e a especificação vale. São cinco classes: válida, não válida, sem classificação (trabalho sem RIR), aquecimento e não aplicável (tempo e cardio).
 
-### US-020: Contagem semanal de séries válidas por grupo
+### US-020: Contagem semanal de séries válidas por grupo (quebrada em US-020a, US-020b e US-020c)
+A história original não cabia num commit e dependia da classificação da US-019. Ordem combinada com o usuário (2026-12-05): US-019, US-020a, US-020b, o spike SP04 no aparelho e a US-020c. Contexto original: volume por grupo é a métrica que o usuário não consegue obter hoje (RF09, RB15, RB16).
+
+### US-020a: Contar as séries válidas por grupo (regra pura)
 - Status: a fazer
-- Contexto: volume por grupo é a métrica que o usuário não consegue obter hoje (RF09, RB15, RB16).
+- Contexto: a regra da seção 13.3, sem interface nem banco (N1, RNF33).
 - Critérios de aceite (cada um vira um teste):
   - Dadas 4 séries válidas de supino reto, quando o método é fracionado, então peitoral 4, tríceps 2 e ombro anterior 2 (CC03); total: 4, 4 e 4 (CC04); direto: 4, 0 e 0 (CC05).
   - Dadas remada curvada com 4 válidas e rosca direta com 3 válidas, quando contadas, então fracionado costas 4 e bíceps 5; total 4 e 7; direto 4 e 3 (CC06).
   - Dada a semana de referência DT03, quando calculada com limiar 3 e 2 nos três métodos, então os 6 resultados coincidem com a tabela da seção 23.4 (TE03).
-  - Dada uma troca de método ou limiar, quando aplicada, então todas as semanas são recalculadas sem alterar registros e a mudança é indicada na tela (EA09, RK06).
-  - Dada uma semana sem treino, quando exibida, então todos os grupos aparecem com 0, e as séries sem classificação aparecem à parte.
-- Fora do escopo: metas (US-021).
+  - Dada uma semana sem treino, então todos os 16 grupos aparecem com 0; as séries sem classificação aparecem à parte.
+  - Cada grupo traz quanto veio de séries diretas e quanto de indiretas; série unilateral conta uma vez (RB19).
+- Fora do escopo: ler as séries do banco e a semana (US-020b); tela (US-020c); metas (US-021).
 - Falha inaceitável envolvida: FI-2 (número errado).
-- Notas de domínio: semana de segunda a domingo. Série unilateral conta uma vez (RB19). O app mostra por grupo quanto veio de séries diretas e indiretas. Permite navegar por semanas anteriores.
+
+### US-020b: Contagem da semana (caso de uso)
+- Status: a fazer
+- Contexto: liga a regra da US-020a às séries gravadas de uma semana.
+- Critérios de aceite (cada um vira um teste):
+  - Dada uma semana de segunda a domingo no fuso do aparelho, quando contada, então só entram as séries ativas das sessões daquela semana (descartadas e séries removidas ficam fora).
+  - Dada uma troca de método ou limiar, quando a contagem é pedida de novo, então todas as semanas mudam sem alterar registros, e voltar ao valor anterior devolve os números originais (EA09, RK06).
+- Fora do escopo: editar limiar e método (US-017); até lá valem os padrões (limiar 3, fracionado).
+- Falha inaceitável envolvida: FI-2; FI-4.
+- Notas de domínio: a contagem é calculada na leitura e nunca gravada. Porta nova de leitura por período no repositório de sessões, com falso e contrato.
+
+### US-020c: Tela da semana
+- Status: a fazer (depois do SP04)
+- Contexto: mostra a contagem da US-020b.
+- Critérios de aceite (cada um vira um teste):
+  - A tela mostra os 16 grupos com o total e a parte direta e indireta, as séries sem classificação à parte, e o método e o limiar em uso (EA09).
+  - O usuário navega para as semanas anteriores.
+- Falha inaceitável envolvida: FI-2.
 
 ### US-021: Metas semanais por grupo muscular
 - Status: a fazer
